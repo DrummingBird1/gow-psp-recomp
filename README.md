@@ -16,6 +16,9 @@ installation. Then follow the [quick start](#quick-start).
 > **Unofficial fan project.** Not affiliated with or endorsed by Sony Interactive Entertainment or Santa Monica Studio.
 > God of War is a trademark of its owner. **No game content is included or downloadable here:** you need your own,
 > legally dumped disc image (`.chd` or `.iso`). Everything built from it stays on your PC.
+>
+> **Made with AI help.** Much of the code and documentation was written with Anthropic's Claude; the developer
+> reviews every change and tests code changes on real builds of both games ([more](#was-this-made-with-ai)).
 
 ![The launcher](docs/images/launcher-main.png)
 
@@ -94,6 +97,23 @@ and movies play. What changed in each version is in the [changelog](CHANGELOG.md
 - Ghost of Sparta's busiest scenes can drop below 60 FPS on older CPUs; the Light preset helps
   ([#33](https://github.com/DrummingBird1/gow-psp-recomp/issues/33)).
 - The launcher is unsigned, so SmartScreen and some antivirus programs warn about it ([FAQ](docs/troubleshooting.md)).
+
+## FAQ
+
+### Is this legal?
+
+This repository and the download contain no game content: no game code, graphics, sound or disc images. The launcher
+builds the game on your PC from a disc image of your own copy, and everything it builds stays on your PC. The project
+is not affiliated with Sony. Laws differ between countries, and this is not legal advice.
+
+### Was this made with AI?
+
+Yes. Much of the code and documentation was written with Anthropic's Claude, and commits made that way say so
+(`Co-Authored-By: Claude`). The developer reviews every change and checks code changes on real builds of both games: the
+software renderer must stay pixel-identical to a recorded reference run, and every level of both games is loaded in
+automated tours.
+
+Other questions (SmartScreen, updates, build failures) are answered in [Troubleshooting and FAQ](docs/troubleshooting.md).
 
 ## Controls
 
