@@ -1,7 +1,7 @@
 # Roadmap
 
 Where the project is going, from the requests on GitHub (issues, discussions, pull requests) and the project's own
-list. Updated for v1.6.0 (November 2026). Ideas and requests are welcome in
+list. Updated for v1.7.0 (December 2026). Ideas and requests are welcome in
 [Discussions](https://github.com/DrummingBird1/gow-psp-recomp/discussions).
 
 ## Shipped
@@ -10,6 +10,7 @@ The details are in the [changelog](../CHANGELOG.md).
 
 | Version | Highlights | Asked in |
 |---|---|---|
+| v1.7.0 | Changed controls are kept on small and scaled screens; sound keeps up when the PC falls behind 60 FPS; the launcher on Windows in other languages; German and Italian; 16:10; the launcher fits small screens; RecompLauncher support | #73, #75, #84, #81, #82, #77, #78, #87 |
 | v1.6.0 | The Vortex no longer loops forever; builds in folders with [ ] in their name; European releases (preview); Auto QTE for Chains of Olympus; the launcher in Turkish; xBRZ texture upscaling | #51, #56, #61, #62, #65, #66, #6, #64, #26, #60 |
 | v1.5.0 | Keypad keys can be bound; a damaged libchdr download is fetched again; the mouse cursor hides; a freeze leaves a trace in the log; build provenance for the downloads | #57, #46, #44, #52, #54 |
 | v1.4.0 | Crash in the Depths of Tartarus and slow motion in Ghost of Sparta fixed; V-Sync above the display's refresh; spin keys and turbo for the prompts; the buttons pressed on screen; HDR Auto and a software fallback without a GPU device; a new look and five more launcher languages | #24, #33, #35, #34, #26, #31, #28, #27, #29 |

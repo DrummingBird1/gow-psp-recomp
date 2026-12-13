@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.7.0 (unreleased)
+## v1.7.0 (2026-12-13)
 
 - **Fix: changed controls went back to the defaults** (issues #73, #75, #84). On a 768-pixel screen, or a 1080p one
   with display scaling, the Controls dialog was taller than the screen: its bottom rows and the Save button could not
