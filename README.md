@@ -10,7 +10,7 @@
 Play **God of War: Chains of Olympus** and **God of War: Ghost of Sparta** natively on Windows, recompiled from your own
 PSP disc, with 4K, MSAA, HDR and high frame rates.
 
-**[⬇ Download the launcher (v1.6.0)](https://github.com/DrummingBird1/gow-psp-recomp/releases/latest)**: one ZIP, no
+**[⬇ Download the launcher (v1.7.0)](https://github.com/DrummingBird1/gow-psp-recomp/releases/latest)**: one ZIP, no
 installation. Then follow the [quick start](#quick-start).
 
 > **Unofficial fan project.** Not affiliated with or endorsed by Sony Interactive Entertainment or Santa Monica Studio.
@@ -38,7 +38,7 @@ installation. Then follow the [quick start](#quick-start).
 
 You only download **one file**, the launcher. No Python, no manual setup.
 
-1. Download [`GoW_PSP_Launcher-v1.6.0.zip`](https://github.com/DrummingBird1/gow-psp-recomp/releases/latest/download/GoW_PSP_Launcher-v1.6.0.zip)
+1. Download [`GoW_PSP_Launcher-v1.7.0.zip`](https://github.com/DrummingBird1/gow-psp-recomp/releases/latest/download/GoW_PSP_Launcher-v1.7.0.zip)
    from the [latest release](https://github.com/DrummingBird1/gow-psp-recomp/releases/latest) and extract it anywhere: you get
    one `GoW_PSP` folder with `GoWLauncher.exe` and a short `README.txt`.
    Everything the launcher creates (sources, builds, saves, settings) goes into `GoW_PSP_data` next to the exe.
@@ -56,9 +56,9 @@ it locally, once.
 
 > **Windows warning?** `GoWLauncher.exe` is unsigned and built with PyInstaller, so Windows SmartScreen may show
 > "Windows protected your PC" (click **More info**, then **Run anyway**), and some antivirus programs flag
-> PyInstaller programs as a false positive. Check that your download is the real one (v1.6.0 SHA-256):
-> - `GoW_PSP_Launcher-v1.6.0.zip`: `1826b86d09b5ee6ce80b7828620f5f80660baac1bbe590b3bd9645fb5851ebcb`
-> - `GoW_PSP\GoWLauncher.exe`: `071f8371dff5cd303db02fc60b22b45cf1481b397796ae39c25a1283f121215b`
+> PyInstaller programs as a false positive. Check that your download is the real one (v1.7.0 SHA-256):
+> - `GoW_PSP_Launcher-v1.7.0.zip`: `10d9bda3648c5b6075616ca66e3385fe0263707cca7969c94e5e8ef566f9fc30`
+> - `GoW_PSP\GoWLauncher.exe`: `90c0ea8b9ca9bcca7a4d09b8cd20789209516d98e60cc6f7547e2be6ff8f527a`
 >
 > (PowerShell: `Get-FileHash <file>`). Each release lists its hashes in the release notes.
 
@@ -83,7 +83,7 @@ What each option does: [graphics guide](docs/graphics.md).
 
 ![Launcher tour](docs/images/launcher-tour.gif)
 
-## Status: preview (v1.6.0)
+## Status: preview (v1.7.0)
 
 Every level of both games loads and runs (automated tours of every level), saving and loading work, and sound, music
 and movies play. What changed in each version is in the [changelog](CHANGELOG.md), and what comes next in the
@@ -92,7 +92,7 @@ and movies play. What changed in each version is in the [changelog](CHANGELOG.md
 ### Known issues
 
 - Neither game has had a full playthrough yet: late levels, boss fights and endings may still have bugs.
-- The European releases are new in v1.6.0 and not yet tested on a European disc: please report how they work.
+- The European releases (since v1.6.0) are not yet tested on a European disc: please report how they work.
 - Some movies end on a black frame, and some Ghost of Sparta geometry clips: both look the same on a PSP and in PPSSPP.
 - Ghost of Sparta's busiest scenes can drop below 60 FPS on older CPUs; the Light preset helps
   ([#33](https://github.com/DrummingBird1/gow-psp-recomp/issues/33)).
