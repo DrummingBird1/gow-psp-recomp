@@ -670,7 +670,7 @@ def scan_folder(folder, out=print):
     cands = [p for pat in ("*.chd", "*.iso", "*/*.chd", "*/*.iso") for p in sorted(base.glob(pat), key=lambda q: str(q).lower())]
     for f in cands:
         try:
-            r = subprocess.run([str(disc_tool()), "--disc", str(f), "--id"], capture_output=True, text=True, timeout=120,
+            r = subprocess.run([str(disc_tool()), "--disc", str(f), "--id"], capture_output=True, text=True, errors="replace", timeout=120,
                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except (OSError, subprocess.TimeoutExpired):
             continue
@@ -902,7 +902,7 @@ def logs_dir():
 
 def _ps(command):
     try:
-        r = subprocess.run(["powershell", "-NoProfile", "-Command", command], capture_output=True, text=True, timeout=30,
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", command], capture_output=True, text=True, errors="replace", timeout=30,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return r.stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
@@ -1043,7 +1043,7 @@ def create_desktop_shortcut(game):
           "$s.Description = $env:GOW_DESC; $s.WindowStyle = 7; $s.Save(); $l")
     env = dict(os.environ, GOW_LNK=shortcut_name(game) + ".lnk", GOW_EXE=exe, GOW_ARGS=args, GOW_START=start,
                GOW_ICON=game_icon(game), GOW_DESC=f"Play {GAMES[game]['title']} (native PC port)")
-    r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=60, env=env,
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, encoding="oem", errors="replace", timeout=60, env=env,
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     path = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ""
     if r.returncode or not path or not Path(path).exists():

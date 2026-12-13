@@ -85,7 +85,7 @@ def detect_pc():
     if os.name == "nt":
         try:
             r = subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_VideoController).Name -join ';'"],
-                               capture_output=True, text=True, timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                               capture_output=True, text=True, errors="replace", timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             discrete = bool(re.search(r"NVIDIA|GeForce|Quadro|Radeon (RX|Pro)|Arc", r.stdout, re.I))
         except (OSError, subprocess.TimeoutExpired):
             pass

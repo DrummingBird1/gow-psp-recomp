@@ -109,7 +109,7 @@ def steam_running():
     if os.name != "nt":
         return False
     try:
-        r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq steam.exe", "/NH"], capture_output=True, text=True, timeout=15,
+        r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq steam.exe", "/NH"], capture_output=True, text=True, errors="replace", timeout=15,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return "steam.exe" in r.stdout.lower()
     except (OSError, subprocess.TimeoutExpired):
