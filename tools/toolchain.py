@@ -312,7 +312,7 @@ def find_vs():
         return None
     try:
         r = subprocess.run([str(vswhere), "-latest", "-products", "*", "-requires", VC_COMPONENT, "-property", "installationPath"],
-                           capture_output=True, text=True, timeout=60, creationflags=NO_WINDOW)
+                           capture_output=True, text=True, errors="replace", timeout=60, creationflags=NO_WINDOW)
     except (OSError, subprocess.TimeoutExpired):
         return None
     path = r.stdout.strip().splitlines()[0] if r.stdout.strip() else ""
@@ -345,7 +345,7 @@ def find_python():
             continue
         try:
             r = subprocess.run([exe] + cand[1:] + ["-c", "import sys; print(sys.executable)"], capture_output=True, text=True,
-                               timeout=30, creationflags=NO_WINDOW)
+                               errors="replace", timeout=30, creationflags=NO_WINDOW)
         except (OSError, subprocess.TimeoutExpired):
             continue
         if r.returncode == 0 and r.stdout.strip():

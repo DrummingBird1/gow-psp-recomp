@@ -1,0 +1,43 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "DrummingBird1/gow-psp-recomp",
+  "inputs": [
+    {
+      "id": "coo",
+      "label": "Your disc image of God of War: Chains of Olympus (.chd or .iso), USA (UCUS-98653) or Europe (UCES-00842)",
+      "help": "Made from your own UMD. The game is built from it once, on this PC; keep the image, the game reads it while it plays.",
+      "formats": [{ "type": "file", "extensions": ["chd", "iso"] }]
+    },
+    {
+      "id": "gos",
+      "label": "Your disc image of God of War: Ghost of Sparta (.chd or .iso), USA (UCUS-98737) or Europe (UCES-01401, UCES-01473)",
+      "help": "Made from your own UMD. The game is built from it once, on this PC; keep the image, the game reads it while it plays.",
+      "formats": [{ "type": "file", "extensions": ["chd", "iso"] }]
+    }
+  ],
+  "start": {
+    "program": ["GoWLauncher.exe"]
+  },
+  "prepare": {
+    "program": ["GoWLauncher.exe"],
+    "args": ["--prepare", "--coo={input:coo}", "--gos={input:gos}"],
+    "label": "Building the game from your disc (a few minutes, once)"
+  },
+  "games": [
+    {
+      "id": "coo",
+      "name": "God of War: Chains of Olympus",
+      "args": ["--play", "coo"],
+      "inputs": ["coo"],
+      "saves": ["{install}/GoW_PSP_data/build/ms0/PSP/SAVEDATA"]
+    },
+    {
+      "id": "gos",
+      "name": "God of War: Ghost of Sparta",
+      "args": ["--play", "gos"],
+      "inputs": ["gos"],
+      "saves": ["{install}/GoW_PSP_data/build/ms0_gos/PSP/SAVEDATA"]
+    }
+  ]
+}

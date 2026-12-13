@@ -3,9 +3,8 @@
  * Without --window the runtime stays headless and deterministic: virtual time runs as fast
  * as the host allows and input comes only from --input scripts. With --window, frames are
  * shown as the game displays them, virtual time is held to the wall clock (when the host
- * falls behind, the game slows down instead of skipping; at a high frame rate, --fps above
- * 60, virtual time skips ahead instead, see rt_host_idle), and the keyboard and gamepads
- * drive sceCtrl.
+ * falls behind, virtual time skips ahead, see rt_host_idle; with --slow-down at 60 Hz the game
+ * slows down instead, as before v1.7.0), and the keyboard and gamepads drive sceCtrl.
  *
  * Sound is mixed in rt_audio.c; in the window it is handed to the audio device from
  * rt_host_idle, right before the runtime sleeps until the wall clock catches up.
@@ -795,8 +794,11 @@ int rt_host_present(uint64_t frame, uint32_t addr, uint32_t stride, uint32_t for
     return g_quit;
 }
 
-/* High frame rates (--fps above 60): when the host falls behind the wall clock by more than
- * SKIP_MIN_US, virtual time skips ahead by that much instead of the game slowing down. The
+/* When the host falls behind the wall clock by more than SKIP_MIN_US, virtual time skips ahead
+ * by that much instead of the game slowing down. Until v1.7.0 only at a high frame rate (--fps
+ * above 60): at 60 Hz a PC that took 18-23 ms per frame ran the game at ~0.9x, so its sound
+ * reached the device too slowly and ran dry every ~250 ms (issue #81). --slow-down keeps the old
+ * way at 60 Hz. The
  * games step their logic by elapsed time, so they keep their speed and show fewer frames, as a
  * PC game does. Audio keeps going: the game keeps one block (~23 ms) queued ahead of the
  * "hardware", so a skip within that margin only delays the next block; a longer one leaves a
@@ -830,7 +832,7 @@ int rt_host_idle(uint64_t now_virt, uint64_t next_virt) {
             pump();
             ahead = (int64_t)(g_wall0 + (next_virt - g_virt0)) - (int64_t)now_us();
         }
-    } else if (rt_display_hz() > 61 && next_virt > now_virt && -ahead >= SKIP_MIN_US && -ahead <= SKIP_MAX_US) {
+    } else if ((rt_display_hz() > 61 || !g_o.slow_down) && next_virt > now_virt && -ahead >= SKIP_MIN_US && -ahead <= SKIP_MAX_US) {
         /* never skip past the sound a channel still has queued: its next block would start late and
          * leave a dropout (heard as choppy sound over the music); what can't be skipped now is
          * skipped later or, past SKIP_MAX_US, dropped */

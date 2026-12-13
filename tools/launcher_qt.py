@@ -49,7 +49,7 @@ RES = [("x1 480x272 (PSP)", 1), ("x2 960x544", 2), ("x3 1440x816", 3), ("x4 1920
        ("x8 3840x2176 (4K)", 8)]
 AA = [("Off", (1, False)), ("MSAA 2x", (2, False)), ("MSAA 4x", (4, False)), ("MSAA 8x", (8, False)), ("FXAA", (1, True))]
 FPS = [("60 (original)", 60), ("120", 120), ("144", 144), ("165", 165), ("240", 240), ("Unlimited (VRR)", 1000)]
-ASPECT = [("Original", "native"), ("21:9", "21:9"), ("32:9", "32:9"), ("4:3 (crops the sides)", "4:3")]
+ASPECT = [("Original", "native"), ("21:9", "21:9"), ("32:9", "32:9"), ("16:10 (crops the sides)", "16:10"), ("4:3 (crops the sides)", "4:3")]  # 16:10: Steam Deck (#78)
 HDR = [("Auto", True), ("Off", False)]
 WINDOW = [("x1 480x272", 1), ("x2 960x544", 2), ("x3 1440x816", 3), ("x4 1920x1088", 4)]
 RENDERER = [("Hardware", "gpu"), ("Software (accurate, slow)", "soft")]
@@ -58,7 +58,8 @@ ANISO = [("Off", 1), ("2x", 2), ("4x", 4), ("8x", 8), ("16x", 16)]
 UPSCALE = [("Off", 1), ("2x", 2), ("3x", 3), ("4x", 4)]
 GPU_API = [("Auto (Direct3D 12)", ""), ("Direct3D 12", "direct3d12"), ("Vulkan", "vulkan")]
 GPU_POWER = [("Fast (dedicated)", "high"), ("Power saving (integrated)", "low")]
-LANGUAGE = [("English", "en"), ("French", "fr"), ("Spanish", "es")]
+# German and Italian are on the European discs only (issue #77); on another disc the game stays in English
+LANGUAGE = [("English", "en"), ("French", "fr"), ("Spanish", "es"), ("German", "de"), ("Italian", "it")]
 
 
 def label_of(table, value):
@@ -84,7 +85,7 @@ def detect_pc():
     if os.name == "nt":
         try:
             r = subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_VideoController).Name -join ';'"],
-                               capture_output=True, text=True, timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                               capture_output=True, text=True, errors="replace", timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             discrete = bool(re.search(r"NVIDIA|GeForce|Quadro|Radeon (RX|Pro)|Arc", r.stdout, re.I))
         except (OSError, subprocess.TimeoutExpired):
             pass
@@ -573,7 +574,9 @@ class KeyButton(QPushButton):
 
 class ControlsDialog(QDialog):
     """Keyboard and gamepad bindings per PSP button: two keys and two gamepad buttons each. Saved in the launcher
-    settings and passed to the game as --controls."""
+    settings and passed to the game as --controls. The table scrolls and the dialog fits the screen: on a 768-pixel
+    (or scaled) screen the bottom rows and the Save button were below its edge, so the changes could only be closed
+    away, unsaved (issues #73, #75, #84). Closing with unsaved changes asks first."""
 
     def __init__(self, win):
         super().__init__(win)
@@ -594,7 +597,9 @@ class ControlsDialog(QDialog):
         l.setObjectName("dim")
         l.setWordWrap(True)
         v.addWidget(l)
-        grid = QGridLayout()
+        table = QWidget()
+        grid = QGridLayout(table)
+        grid.setContentsMargins(0, 0, 10, 0)  # room for the scroll bar
         for c, t in enumerate(("PSP button", "Key", "Key 2", "Gamepad", "Gamepad 2")):
             h = QLabel(T(t))
             h.setObjectName("head")
@@ -619,7 +624,10 @@ class ControlsDialog(QDialog):
                 grid.addWidget(cb, r, 3 + i)
                 pc.append(cb)
             self.rows[b] = (kb, pc)
-        v.addLayout(grid)
+        self.scroll = QScrollArea()
+        self.scroll.setWidget(table)
+        self.scroll.setWidgetResizable(True)
+        v.addWidget(self.scroll, 1)
         self.evade = QCheckBox(T("Gamepad right stick evades (L + R + stick, as in the PS2 games)"))
         self.evade.setChecked(bool(win.cfg.get("stick_evade", True)))
         v.addWidget(self.evade)
@@ -644,6 +652,48 @@ class ControlsDialog(QDialog):
         h.addWidget(b)
         v.addLayout(h)
         self.check()
+        self.saved = (self.current(), self.evade.isChecked())
+        self.fitted = False
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        if not self.fitted:  # once, when the style sheet has given the table its real size
+            self.fitted = True
+            self.fit_screen()
+
+    def fit_screen(self):
+        """As wide and tall as the whole table when the screen has room, else as large as the screen allows (the
+        table scrolls)."""
+        scr = (self.screen() or QApplication.primaryScreen()).availableGeometry()
+        table = self.scroll.widget()
+        table.adjustSize()
+        bar = self.scroll.verticalScrollBar().sizeHint().width()
+        self.scroll.setMinimumWidth(min(table.sizeHint().width() + bar + 4, int(scr.width() * 0.9)))
+        extra = self.sizeHint().height() - self.scroll.sizeHint().height()
+        self.resize(max(self.sizeHint().width(), self.width()), min(extra + table.sizeHint().height() + 6, int(scr.height() * 0.92)))
+        self.setMaximumHeight(scr.height())
+        r = self.frameGeometry()
+        r.moveCenter(scr.center())
+        self.move(r.topLeft().x(), max(scr.top(), r.topLeft().y()))
+
+    def changed(self):
+        return (self.current(), self.evade.isChecked()) != self.saved
+
+    def reject(self):
+        """Esc, Cancel or the window's close box: with unsaved changes, ask whether to keep them."""
+        if self.changed():
+            box = QMessageBox(QMessageBox.Icon.Question, T("Controls"), "Save the changes to the controls?", parent=self)
+            yes = box.addButton(T("Save"), QMessageBox.ButtonRole.AcceptRole)
+            no = box.addButton("Don't save", QMessageBox.ButtonRole.DestructiveRole)
+            box.addButton(T("Cancel"), QMessageBox.ButtonRole.RejectRole)
+            box.exec()
+            if box.clickedButton() is yes:
+                if self.ok.isEnabled():
+                    self.save()
+                return
+            if box.clickedButton() is not no:
+                return
+        super().reject()
 
     def current(self):
         out = {}
@@ -734,7 +784,7 @@ class Window(QWidget):
         self.parallax = QPointF(0, 0)
         self.cache, self.cache_dirty, self.cache_t = None, True, 0.0
         self.setWindowTitle(T("God of War PSP: launcher"))
-        self.setMinimumSize(1000, 680)
+        self.setMinimumSize(*self.min_size())
         self.restore_geometry()
         self.setStyleSheet(STYLE)
         self.make_stone()
@@ -753,18 +803,26 @@ class Window(QWidget):
         self.show_view("main" if self.cfg.get("game_folder") else "welcome", animate=False)
         self.refresh()
         QTimer.singleShot(1500, self.maybe_render_menus)
-        if self.cfg.get("check_updates", True) and self.L.FROZEN:
+        if self.cfg.get("check_updates", True) and self.L.FROZEN and not self.L.MANAGED:
             QTimer.singleShot(2500, self.check_update)
 
     # --- geometry, background ----------------------------------------------------------------------------
+    def min_size(self):
+        """1000x680, or less on a screen with less room: a 1366x768 laptop at 125% scaling has 1093x614 (less the
+        taskbar), and the window must still fit it with its title bar (the bottom was off the screen)."""
+        scr = QApplication.primaryScreen().availableGeometry()
+        return min(1000, scr.width() - 20), min(680, scr.height() - 40)
+
     def restore_geometry(self):
+        mw, mh = self.min_size()
+        scr = QApplication.primaryScreen().availableGeometry()
         m = re.match(r"(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", self.cfg.get("geometry") or "")
         if m:
             w, h, x, y = map(int, m.groups())
-            self.resize(max(w, 1000), max(h, 680))
+            self.resize(max(w, mw), max(h, mh))
             self.move(x, y)
         else:
-            self.resize(1180, 760)
+            self.resize(min(1180, scr.width() - 20), min(760, scr.height() - 40))
 
     def make_stone(self):
         img = art.stone(1600, 1000)
@@ -1207,10 +1265,11 @@ class Window(QWidget):
         k.setStyleSheet("font-size: 8pt;")
         foot.addWidget(k)
         foot.addStretch(1)
-        for text, fn in (("Check for updates", lambda: self.check_update(manual=True)),
-                         ("Report a bug", self.report_bug), ("Open logs folder", self.open_logs),
-                         ("GitHub", lambda: webbrowser.open(REPO_URL)), ("License (GPL-3.0)", self.open_license),
-                         ("Third-party notices", self.open_notices)):
+        links = [("Check for updates", lambda: self.check_update(manual=True)),
+                 ("Report a bug", self.report_bug), ("Open logs folder", self.open_logs),
+                 ("GitHub", lambda: webbrowser.open(REPO_URL)), ("License (GPL-3.0)", self.open_license),
+                 ("Third-party notices", self.open_notices)]
+        for text, fn in links[1:] if self.L.MANAGED else links:  # RecompLauncher brings the updates (launcher.MANAGED)
             b = QPushButton(T(text))
             b.setObjectName("link")
             b.setStyleSheet("font-size: 9pt;")
@@ -1330,7 +1389,8 @@ class Window(QWidget):
         cb = QComboBox()
         cb.addItems([T(t[0]) for t in LANGUAGE])
         cb.setCurrentText(label_of(LANGUAGE, c.get("language", "en")))
-        cb.setToolTip("The US disc of Ghost of Sparta has English, French and Spanish; Chains of Olympus's has English only.")
+        cb.setToolTip("The US disc of Ghost of Sparta has English, French and Spanish; Chains of Olympus's has English only. "
+                     "The European discs also have German and Italian.")
         cb.currentTextChanged.connect(lambda *_: self.collect())  # game options leave the graphics preset as it is
         g.addWidget(cb, 0, 1)
         self.combo["language"] = (cb, LANGUAGE)
@@ -1455,6 +1515,7 @@ class Window(QWidget):
         self.upd.setChecked(bool(c.get("check_updates", True)))
         self.upd.toggled.connect(lambda on: (self.cfg.__setitem__("check_updates", on), self.collect()))
         a.addWidget(self.upd, r + 7, 0, 1, 2)
+        self.upd.setVisible(not self.L.MANAGED)
         self.rm = QCheckBox(T("Reduce motion (launcher animations)"))
         self.rm.setChecked(self.reduce_motion)
         self.rm.toggled.connect(self.set_reduce_motion)

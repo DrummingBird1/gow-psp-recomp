@@ -17,6 +17,7 @@ typedef struct {
     const char *controls;    /* --controls file: keyboard and gamepad bindings (the launcher's Controls page) */
     int no_stick_evade;      /* --no-stick-evade: the gamepad's right stick does not evade (L + R + left stick) */
     int skip_movies;         /* --skip-movies: movies (cutscene videos) end at once, as if skipped */
+    int slow_down;           /* --slow-down: at 60 Hz, a host that falls behind slows the game (no virtual-time skips) */
 } HostOptions;
 
 /* PSP controller buttons (SceCtrlData.Buttons) */
