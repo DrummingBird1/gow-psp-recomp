@@ -784,7 +784,7 @@ class Window(QWidget):
         self.parallax = QPointF(0, 0)
         self.cache, self.cache_dirty, self.cache_t = None, True, 0.0
         self.setWindowTitle(T("God of War PSP: launcher"))
-        self.setMinimumSize(1000, 680)
+        self.setMinimumSize(*self.min_size())
         self.restore_geometry()
         self.setStyleSheet(STYLE)
         self.make_stone()
@@ -807,14 +807,22 @@ class Window(QWidget):
             QTimer.singleShot(2500, self.check_update)
 
     # --- geometry, background ----------------------------------------------------------------------------
+    def min_size(self):
+        """1000x680, or less on a screen with less room: a 1366x768 laptop at 125% scaling has 1093x614 (less the
+        taskbar), and the window must still fit it with its title bar (the bottom was off the screen)."""
+        scr = QApplication.primaryScreen().availableGeometry()
+        return min(1000, scr.width() - 20), min(680, scr.height() - 40)
+
     def restore_geometry(self):
+        mw, mh = self.min_size()
+        scr = QApplication.primaryScreen().availableGeometry()
         m = re.match(r"(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", self.cfg.get("geometry") or "")
         if m:
             w, h, x, y = map(int, m.groups())
-            self.resize(max(w, 1000), max(h, 680))
+            self.resize(max(w, mw), max(h, mh))
             self.move(x, y)
         else:
-            self.resize(1180, 760)
+            self.resize(min(1180, scr.width() - 20), min(760, scr.height() - 40))
 
     def make_stone(self):
         img = art.stone(1600, 1000)
