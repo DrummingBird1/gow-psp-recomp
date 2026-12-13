@@ -49,7 +49,7 @@ STRINGS = {
         "Auto": "Auto", "Off": "No", "Hardware": "Hardware", "Software (accurate, slow)": "Software (exacto, lento)",
         "Match resolution": "Igual que la resolución", "Original glow": "Brillo original",
         "Auto (Direct3D 12)": "Auto (Direct3D 12)", "Fast (dedicated)": "Rápida (dedicada)",
-        "Power saving (integrated)": "Ahorro (integrada)", "English": "Inglés", "French": "Francés", "Spanish": "Español",
+        "Power saving (integrated)": "Ahorro (integrada)", "English": "Inglés", "French": "Francés", "Spanish": "Español", "German": "Alemán", "Italian": "Italiano",
         "Controls": "Controles", "PSP button": "Botón de PSP", "Key": "Tecla", "Key 2": "Tecla 2", "Gamepad": "Mando",
         "Gamepad 2": "Mando 2", "Defaults": "Por defecto", "Save": "Guardar", "Cancel": "Cancelar",
         "Gamepad right stick evades (L + R + stick, as in the PS2 games)":
@@ -95,7 +95,7 @@ STRINGS = {
         "Auto": "Auto", "Off": "Non", "Hardware": "Matériel", "Software (accurate, slow)": "Logiciel (exact, lent)",
         "Match resolution": "Comme la résolution", "Original glow": "Halo d'origine",
         "Auto (Direct3D 12)": "Auto (Direct3D 12)", "Fast (dedicated)": "Rapide (dédiée)",
-        "Power saving (integrated)": "Économie (intégrée)", "English": "Anglais", "French": "Français", "Spanish": "Espagnol",
+        "Power saving (integrated)": "Économie (intégrée)", "English": "Anglais", "French": "Français", "Spanish": "Espagnol", "German": "Allemand", "Italian": "Italien",
         "Controls": "Commandes", "PSP button": "Bouton PSP", "Key": "Touche", "Key 2": "Touche 2", "Gamepad": "Manette",
         "Gamepad 2": "Manette 2", "Defaults": "Par défaut", "Save": "Enregistrer", "Cancel": "Annuler",
         "Gamepad right stick evades (L + R + stick, as in the PS2 games)":
@@ -141,7 +141,7 @@ STRINGS = {
         "Auto": "אוטומטי", "Off": "כבוי", "Hardware": "חומרה", "Software (accurate, slow)": "תוכנה (מדויק, איטי)",
         "Match resolution": "כמו הרזולוציה", "Original glow": "זוהר מקורי",
         "Auto (Direct3D 12)": "אוטומטי (Direct3D 12)", "Fast (dedicated)": "מהיר (ייעודי)",
-        "Power saving (integrated)": "חיסכון (משולב)", "English": "אנגלית", "French": "צרפתית", "Spanish": "ספרדית",
+        "Power saving (integrated)": "חיסכון (משולב)", "English": "אנגלית", "French": "צרפתית", "Spanish": "ספרדית", "German": "גרמנית", "Italian": "איטלקית",
         "Controls": "שליטה", "PSP button": "כפתור PSP", "Key": "מקש", "Key 2": "מקש 2", "Gamepad": "שלט",
         "Gamepad 2": "שלט 2", "Defaults": "ברירת מחדל", "Save": "שמירה", "Cancel": "ביטול",
         "Gamepad right stick evades (L + R + stick, as in the PS2 games)":
@@ -188,7 +188,7 @@ STRINGS = {
         "Auto": "تلقائي", "Off": "إيقاف", "Hardware": "العتاد", "Software (accurate, slow)": "برمجي (دقيق، بطيء)",
         "Match resolution": "مطابقة الدقة", "Original glow": "التوهج الأصلي",
         "Auto (Direct3D 12)": "تلقائي (Direct3D 12)", "Fast (dedicated)": "سريعة (مخصصة)",
-        "Power saving (integrated)": "موفرة للطاقة (مدمجة)", "English": "الإنجليزية", "French": "الفرنسية", "Spanish": "الإسبانية",
+        "Power saving (integrated)": "موفرة للطاقة (مدمجة)", "English": "الإنجليزية", "French": "الفرنسية", "Spanish": "الإسبانية", "German": "الألمانية", "Italian": "الإيطالية",
         "Controls": "التحكم", "PSP button": "زر PSP", "Key": "المفتاح", "Key 2": "المفتاح 2", "Gamepad": "يد التحكم",
         "Gamepad 2": "يد التحكم 2", "Defaults": "الافتراضي", "Save": "حفظ", "Cancel": "إلغاء",
         "Gamepad right stick evades (L + R + stick, as in the PS2 games)":
@@ -235,7 +235,7 @@ STRINGS = {
         "Auto": "Auto", "Off": "Aus", "Hardware": "Hardware", "Software (accurate, slow)": "Software (genau, langsam)",
         "Match resolution": "Wie die Auflösung", "Original glow": "Originales Leuchten",
         "Auto (Direct3D 12)": "Auto (Direct3D 12)", "Fast (dedicated)": "Schnell (dediziert)",
-        "Power saving (integrated)": "Stromsparend (integriert)", "English": "Englisch", "French": "Französisch", "Spanish": "Spanisch",
+        "Power saving (integrated)": "Stromsparend (integriert)", "English": "Englisch", "French": "Französisch", "Spanish": "Spanisch", "German": "Deutsch", "Italian": "Italienisch",
         "Controls": "Steuerung", "PSP button": "PSP-Taste", "Key": "Taste", "Key 2": "Taste 2", "Gamepad": "Gamepad",
         "Gamepad 2": "Gamepad 2", "Defaults": "Standard", "Save": "Speichern", "Cancel": "Abbrechen",
         "Gamepad right stick evades (L + R + stick, as in the PS2 games)":
@@ -282,7 +282,7 @@ STRINGS = {
         "Auto": "Auto", "Off": "Disattivato", "Hardware": "Hardware", "Software (accurate, slow)": "Software (preciso, lento)",
         "Match resolution": "Come la risoluzione", "Original glow": "Bagliore originale",
         "Auto (Direct3D 12)": "Auto (Direct3D 12)", "Fast (dedicated)": "Veloce (dedicata)",
-        "Power saving (integrated)": "Risparmio energetico (integrata)", "English": "Inglese", "French": "Francese", "Spanish": "Spagnolo",
+        "Power saving (integrated)": "Risparmio energetico (integrata)", "English": "Inglese", "French": "Francese", "Spanish": "Spagnolo", "German": "Tedesco", "Italian": "Italiano",
         "Controls": "Controlli", "PSP button": "Tasto PSP", "Key": "Tasto", "Key 2": "Tasto 2", "Gamepad": "Controller",
         "Gamepad 2": "Controller 2", "Defaults": "Predefiniti", "Save": "Salva", "Cancel": "Annulla",
         "Gamepad right stick evades (L + R + stick, as in the PS2 games)":
@@ -329,7 +329,7 @@ STRINGS = {
         "Auto": "Automático", "Off": "Desligado", "Hardware": "Hardware", "Software (accurate, slow)": "Software (preciso, lento)",
         "Match resolution": "Igual à resolução", "Original glow": "Brilho original",
         "Auto (Direct3D 12)": "Automático (Direct3D 12)", "Fast (dedicated)": "Rápida (dedicada)",
-        "Power saving (integrated)": "Economia de energia (integrada)", "English": "Inglês", "French": "Francês", "Spanish": "Espanhol",
+        "Power saving (integrated)": "Economia de energia (integrada)", "English": "Inglês", "French": "Francês", "Spanish": "Espanhol", "German": "Alemão", "Italian": "Italiano",
         "Controls": "Controles", "PSP button": "Botão do PSP", "Key": "Tecla", "Key 2": "Tecla 2", "Gamepad": "Controle",
         "Gamepad 2": "Controle 2", "Defaults": "Padrões", "Save": "Salvar", "Cancel": "Cancelar",
         "Gamepad right stick evades (L + R + stick, as in the PS2 games)":
@@ -376,7 +376,7 @@ STRINGS = {
         "Auto": "Авто", "Off": "Выкл.", "Hardware": "Аппаратный", "Software (accurate, slow)": "Программный (точный, медленный)",
         "Match resolution": "Как разрешение", "Original glow": "Оригинальное свечение",
         "Auto (Direct3D 12)": "Авто (Direct3D 12)", "Fast (dedicated)": "Быстрая (дискретная)",
-        "Power saving (integrated)": "Энергосбережение (встроенная)", "English": "Английский", "French": "Французский", "Spanish": "Испанский",
+        "Power saving (integrated)": "Энергосбережение (встроенная)", "English": "Английский", "French": "Французский", "Spanish": "Испанский", "German": "Немецкий", "Italian": "Итальянский",
         "Controls": "Управление", "PSP button": "Кнопка PSP", "Key": "Клавиша", "Key 2": "Клавиша 2", "Gamepad": "Геймпад",
         "Gamepad 2": "Геймпад 2", "Defaults": "По умолчанию", "Save": "Сохранить", "Cancel": "Отмена",
         "Gamepad right stick evades (L + R + stick, as in the PS2 games)":
@@ -423,7 +423,7 @@ STRINGS = {
         "Auto": "Otomatik", "Off": "Kapalı", "Hardware": "Donanım", "Software (accurate, slow)": "Yazılım (doğru, yavaş)",
         "Match resolution": "Çözünürlükle aynı", "Original glow": "Orijinal parlama",
         "Auto (Direct3D 12)": "Otomatik (Direct3D 12)", "Fast (dedicated)": "Hızlı (harici)",
-        "Power saving (integrated)": "Güç tasarrufu (dahili)", "English": "İngilizce", "French": "Fransızca", "Spanish": "İspanyolca",
+        "Power saving (integrated)": "Güç tasarrufu (dahili)", "English": "İngilizce", "French": "Fransızca", "Spanish": "İspanyolca", "German": "Almanca", "Italian": "İtalyanca",
         "Controls": "Kontroller", "PSP button": "PSP tuşu", "Key": "Tuş", "Key 2": "Tuş 2", "Gamepad": "Gamepad",
         "Gamepad 2": "Gamepad 2", "Defaults": "Varsayılanlar", "Save": "Kaydet", "Cancel": "İptal",
         "Gamepad right stick evades (L + R + stick, as in the PS2 games)":

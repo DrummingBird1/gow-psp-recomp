@@ -58,7 +58,8 @@ ANISO = [("Off", 1), ("2x", 2), ("4x", 4), ("8x", 8), ("16x", 16)]
 UPSCALE = [("Off", 1), ("2x", 2), ("3x", 3), ("4x", 4)]
 GPU_API = [("Auto (Direct3D 12)", ""), ("Direct3D 12", "direct3d12"), ("Vulkan", "vulkan")]
 GPU_POWER = [("Fast (dedicated)", "high"), ("Power saving (integrated)", "low")]
-LANGUAGE = [("English", "en"), ("French", "fr"), ("Spanish", "es")]
+# German and Italian are on the European discs only (issue #77); on another disc the game stays in English
+LANGUAGE = [("English", "en"), ("French", "fr"), ("Spanish", "es"), ("German", "de"), ("Italian", "it")]
 
 
 def label_of(table, value):
@@ -1379,7 +1380,8 @@ class Window(QWidget):
         cb = QComboBox()
         cb.addItems([T(t[0]) for t in LANGUAGE])
         cb.setCurrentText(label_of(LANGUAGE, c.get("language", "en")))
-        cb.setToolTip("The US disc of Ghost of Sparta has English, French and Spanish; Chains of Olympus's has English only.")
+        cb.setToolTip("The US disc of Ghost of Sparta has English, French and Spanish; Chains of Olympus's has English only. "
+                     "The European discs also have German and Italian.")
         cb.currentTextChanged.connect(lambda *_: self.collect())  # game options leave the graphics preset as it is
         g.addWidget(cb, 0, 1)
         self.combo["language"] = (cb, LANGUAGE)

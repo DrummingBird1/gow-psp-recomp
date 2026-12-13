@@ -142,7 +142,7 @@ def write_controls(cfg):
 # --- settings ---------------------------------------------------------------------------------------------------
 ALLOWED = {"renderer": ("gpu", "soft"), "res_scale": (1, 2, 3, 4, 6, 8), "fx_scale": (0, 1), "msaa": (1, 2, 4, 8),
            "aniso": (1, 2, 4, 8, 16), "tex_upscale": (1, 2, 3, 4), "fps": (60, 120, 144, 165, 240, 1000), "aspect": ("native", "21:9", "32:9", "4:3"),
-           "window_scale": (1, 2, 3, 4), "gpu_api": ("", "direct3d12", "vulkan"), "gpu_power": ("high", "low"), "language": ("en", "fr", "es"), "ui_language": ("en", "de", "es", "fr", "it", "pt", "ru", "tr", "he", "ar"),
+           "window_scale": (1, 2, 3, 4), "gpu_api": ("", "direct3d12", "vulkan"), "gpu_power": ("high", "low"), "language": ("en", "fr", "es", "de", "it"), "ui_language": ("en", "de", "es", "fr", "it", "pt", "ru", "tr", "he", "ar"),
            "music_volume": tuple(range(101)), "sfx_volume": tuple(range(101))}
 BOOLS = ("per_game", "fxaa", "hdr", "vsync", "fullscreen", "mute", "texture_dump", "reduce_motion", "check_updates", "stick_evade", "show_fps", "show_input", "crt", "skip_movies", "god", "auto_qte", "rumble", "confirm_circle", "discord", "hud_edges")
 
@@ -429,8 +429,11 @@ def play_command(cfg, game):
         cmd += ["--controls", str(ROOT / "build" / "controls.ini")]
     if not cfg.get("stick_evade", True):
         cmd.append("--no-stick-evade")
-    if cfg.get("language", "en") != "en":
-        cmd += ["--language", cfg["language"]]
+    lang = cfg.get("language", "en")
+    if lang in ("de", "it") and game_id(game) not in REGIONAL:
+        lang = "en"  # only the European discs have German and Italian (issue #77)
+    if lang != "en":
+        cmd += ["--language", lang]
     for k, opt in (("music_volume", "--music-volume"), ("sfx_volume", "--sfx-volume")):
         if int(cfg.get(k, 100)) != 100:
             cmd += [opt, str(int(cfg[k]))]
