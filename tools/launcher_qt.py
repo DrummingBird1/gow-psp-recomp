@@ -49,7 +49,7 @@ RES = [("x1 480x272 (PSP)", 1), ("x2 960x544", 2), ("x3 1440x816", 3), ("x4 1920
        ("x8 3840x2176 (4K)", 8)]
 AA = [("Off", (1, False)), ("MSAA 2x", (2, False)), ("MSAA 4x", (4, False)), ("MSAA 8x", (8, False)), ("FXAA", (1, True))]
 FPS = [("60 (original)", 60), ("120", 120), ("144", 144), ("165", 165), ("240", 240), ("Unlimited (VRR)", 1000)]
-ASPECT = [("Original", "native"), ("21:9", "21:9"), ("32:9", "32:9"), ("4:3 (crops the sides)", "4:3")]
+ASPECT = [("Original", "native"), ("21:9", "21:9"), ("32:9", "32:9"), ("16:10 (crops the sides)", "16:10"), ("4:3 (crops the sides)", "4:3")]  # 16:10: Steam Deck (#78)
 HDR = [("Auto", True), ("Off", False)]
 WINDOW = [("x1 480x272", 1), ("x2 960x544", 2), ("x3 1440x816", 3), ("x4 1920x1088", 4)]
 RENDERER = [("Hardware", "gpu"), ("Software (accurate, slow)", "soft")]
