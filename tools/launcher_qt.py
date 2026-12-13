@@ -573,7 +573,9 @@ class KeyButton(QPushButton):
 
 class ControlsDialog(QDialog):
     """Keyboard and gamepad bindings per PSP button: two keys and two gamepad buttons each. Saved in the launcher
-    settings and passed to the game as --controls."""
+    settings and passed to the game as --controls. The table scrolls and the dialog fits the screen: on a 768-pixel
+    (or scaled) screen the bottom rows and the Save button were below its edge, so the changes could only be closed
+    away, unsaved (issues #73, #75, #84). Closing with unsaved changes asks first."""
 
     def __init__(self, win):
         super().__init__(win)
@@ -594,7 +596,9 @@ class ControlsDialog(QDialog):
         l.setObjectName("dim")
         l.setWordWrap(True)
         v.addWidget(l)
-        grid = QGridLayout()
+        table = QWidget()
+        grid = QGridLayout(table)
+        grid.setContentsMargins(0, 0, 10, 0)  # room for the scroll bar
         for c, t in enumerate(("PSP button", "Key", "Key 2", "Gamepad", "Gamepad 2")):
             h = QLabel(T(t))
             h.setObjectName("head")
@@ -619,7 +623,10 @@ class ControlsDialog(QDialog):
                 grid.addWidget(cb, r, 3 + i)
                 pc.append(cb)
             self.rows[b] = (kb, pc)
-        v.addLayout(grid)
+        self.scroll = QScrollArea()
+        self.scroll.setWidget(table)
+        self.scroll.setWidgetResizable(True)
+        v.addWidget(self.scroll, 1)
         self.evade = QCheckBox(T("Gamepad right stick evades (L + R + stick, as in the PS2 games)"))
         self.evade.setChecked(bool(win.cfg.get("stick_evade", True)))
         v.addWidget(self.evade)
@@ -644,6 +651,48 @@ class ControlsDialog(QDialog):
         h.addWidget(b)
         v.addLayout(h)
         self.check()
+        self.saved = (self.current(), self.evade.isChecked())
+        self.fitted = False
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        if not self.fitted:  # once, when the style sheet has given the table its real size
+            self.fitted = True
+            self.fit_screen()
+
+    def fit_screen(self):
+        """As wide and tall as the whole table when the screen has room, else as large as the screen allows (the
+        table scrolls)."""
+        scr = (self.screen() or QApplication.primaryScreen()).availableGeometry()
+        table = self.scroll.widget()
+        table.adjustSize()
+        bar = self.scroll.verticalScrollBar().sizeHint().width()
+        self.scroll.setMinimumWidth(min(table.sizeHint().width() + bar + 4, int(scr.width() * 0.9)))
+        extra = self.sizeHint().height() - self.scroll.sizeHint().height()
+        self.resize(max(self.sizeHint().width(), self.width()), min(extra + table.sizeHint().height() + 6, int(scr.height() * 0.92)))
+        self.setMaximumHeight(scr.height())
+        r = self.frameGeometry()
+        r.moveCenter(scr.center())
+        self.move(r.topLeft().x(), max(scr.top(), r.topLeft().y()))
+
+    def changed(self):
+        return (self.current(), self.evade.isChecked()) != self.saved
+
+    def reject(self):
+        """Esc, Cancel or the window's close box: with unsaved changes, ask whether to keep them."""
+        if self.changed():
+            box = QMessageBox(QMessageBox.Icon.Question, T("Controls"), "Save the changes to the controls?", parent=self)
+            yes = box.addButton(T("Save"), QMessageBox.ButtonRole.AcceptRole)
+            no = box.addButton("Don't save", QMessageBox.ButtonRole.DestructiveRole)
+            box.addButton(T("Cancel"), QMessageBox.ButtonRole.RejectRole)
+            box.exec()
+            if box.clickedButton() is yes:
+                if self.ok.isEnabled():
+                    self.save()
+                return
+            if box.clickedButton() is not no:
+                return
+        super().reject()
 
     def current(self):
         out = {}
