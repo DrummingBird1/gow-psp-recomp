@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.7.0 (unreleased)
+
+- **Fix: changed controls went back to the defaults** (issues #73, #75, #84). On a 768-pixel screen, or a 1080p one
+  with display scaling, the Controls dialog was taller than the screen: its bottom rows and the Save button could not
+  be reached, so the new bindings were closed away unsaved. The table now scrolls, the dialog fits the screen, and
+  closing it with unsaved changes asks whether to save them. Thanks to @Nikitamce, whose PR #50 proposed the scroll
+  area.
+- **Fix: the sound crackled when the PC could not hold 60 FPS** (issue #81). At 60 FPS a slow frame slowed the whole
+  game down, so its sound reached the speakers too late. The game now keeps its speed and shows fewer frames, as it
+  already did above 60 FPS; `--slow-down` brings back the old way. Thanks to the reporter, who found the cause and
+  measured the fix.
+- **Fix: the launcher failed on a Windows in another language** (issue #82), with `UnicodeDecodeError` in its log:
+  the output of Windows tools is now read in any code page.
+- **German and Italian** for the game's language (issue #77), on the European discs.
+- **16:10 aspect ratio** (issue #78), for the Steam Deck and 1920x1200 screens.
+- **The launcher fits small screens:** a 1366x768 laptop with display scaling showed the bottom of the window (Play)
+  off the screen.
+
 ## v1.6.0 (2026-11-13)
 
 - **Fix: The Vortex in Ghost of Sparta never ended** (issues #51, #56, #62, #65, #66): after the helmsman is struck
