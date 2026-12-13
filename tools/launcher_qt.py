@@ -803,7 +803,7 @@ class Window(QWidget):
         self.show_view("main" if self.cfg.get("game_folder") else "welcome", animate=False)
         self.refresh()
         QTimer.singleShot(1500, self.maybe_render_menus)
-        if self.cfg.get("check_updates", True) and self.L.FROZEN:
+        if self.cfg.get("check_updates", True) and self.L.FROZEN and not self.L.MANAGED:
             QTimer.singleShot(2500, self.check_update)
 
     # --- geometry, background ----------------------------------------------------------------------------
@@ -1265,10 +1265,11 @@ class Window(QWidget):
         k.setStyleSheet("font-size: 8pt;")
         foot.addWidget(k)
         foot.addStretch(1)
-        for text, fn in (("Check for updates", lambda: self.check_update(manual=True)),
-                         ("Report a bug", self.report_bug), ("Open logs folder", self.open_logs),
-                         ("GitHub", lambda: webbrowser.open(REPO_URL)), ("License (GPL-3.0)", self.open_license),
-                         ("Third-party notices", self.open_notices)):
+        links = [("Check for updates", lambda: self.check_update(manual=True)),
+                 ("Report a bug", self.report_bug), ("Open logs folder", self.open_logs),
+                 ("GitHub", lambda: webbrowser.open(REPO_URL)), ("License (GPL-3.0)", self.open_license),
+                 ("Third-party notices", self.open_notices)]
+        for text, fn in links[1:] if self.L.MANAGED else links:  # RecompLauncher brings the updates (launcher.MANAGED)
             b = QPushButton(T(text))
             b.setObjectName("link")
             b.setStyleSheet("font-size: 9pt;")
@@ -1514,6 +1515,7 @@ class Window(QWidget):
         self.upd.setChecked(bool(c.get("check_updates", True)))
         self.upd.toggled.connect(lambda on: (self.cfg.__setitem__("check_updates", on), self.collect()))
         a.addWidget(self.upd, r + 7, 0, 1, 2)
+        self.upd.setVisible(not self.L.MANAGED)
         self.rm = QCheckBox(T("Reduce motion (launcher animations)"))
         self.rm.setChecked(self.reduce_motion)
         self.rm.toggled.connect(self.set_reduce_motion)

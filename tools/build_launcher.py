@@ -4,7 +4,8 @@ dynamically as separate DLLs; launcher_art.py, Pillow,
 the Cinzel font with its OFL text from tools/launcher_assets), plus the sources a game build needs, taken from git (only
 tracked files, so never game data): CMakeLists.txt, LICENSE, cmake/, runtime/, recomp/runtime_funcs.json and
 the re/out tables recomp.py reads. The launcher unpacks them into GoW_PSP_data/ next to itself on the first Build.
-Also writes the release ZIP, GoW_PSP_Launcher-v<VERSION>.zip: one folder GoW_PSP/ with the exe and README.txt.
+Also writes the release ZIP, GoW_PSP_Launcher-v<VERSION>.zip: one folder GoW_PSP/ with the exe, README.txt
+and recomplauncher.json (RecompLauncher).
 
     .venv/Scripts/python.exe -m pip install -r tools/requirements-dev.txt
     .venv/Scripts/python.exe tools/build_launcher.py      -> build/launcher_dist/GoWLauncher.exe and the ZIP
@@ -82,12 +83,14 @@ a recorded input file. Never attach game files.
 
 
 def make_zip(exe):
-    """The release download: GoW_PSP/GoWLauncher.exe + GoW_PSP/README.txt, so extracting it makes one folder."""
+    """The release download: GoW_PSP/GoWLauncher.exe, README.txt and recomplauncher.json, so extracting it makes one
+    folder."""
     version = re.search(r'^VERSION = "([^"]+)"', (ROOT / "tools" / "launcher.pyw").read_text(encoding="utf-8"), re.M)[1]
     out = DIST / f"GoW_PSP_Launcher-v{version}.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.write(exe, "GoW_PSP/GoWLauncher.exe")
         z.writestr("GoW_PSP/README.txt", README_TXT.format(version=version).replace("\n", "\r\n"))
+        z.write(ROOT / "recomplauncher.json", "GoW_PSP/recomplauncher.json")  # RecompLauncher's setup (issue #87)
     print(f"built {out} ({out.stat().st_size / 2**20:.1f} MB)")
 
 

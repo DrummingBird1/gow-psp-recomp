@@ -9,6 +9,7 @@ in build/launcher.json (your paths stay on your machine; build/ is not in git).
     python tools/launcher.pyw --play coo|gos      start with the saved settings
     python tools/launcher.pyw --print-command coo|gos
     python tools/launcher.pyw --check-tools       show which build tools were found
+    python tools/launcher.pyw --prepare --coo=DISC --gos=DISC   RecompLauncher's setup step (recomplauncher.json)
 
 Building needs a C/C++ toolchain and CMake. By default the launcher downloads a portable one once (llvm-mingw, CMake,
 Ninja; pinned SHA-256, after asking) into build/toolchain and builds with it into build/mingw_*; Visual Studio's C++
@@ -17,6 +18,7 @@ The EBOOT is decrypted from the disc image into build/eboot/ by gow_disc (built 
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -669,22 +671,34 @@ def scan_folder(folder, out=print):
     base = Path(folder)
     cands = [p for pat in ("*.chd", "*.iso", "*/*.chd", "*/*.iso") for p in sorted(base.glob(pat), key=lambda q: str(q).lower())]
     for f in cands:
-        try:
-            r = subprocess.run([str(disc_tool()), "--disc", str(f), "--id"], capture_output=True, text=True, errors="replace", timeout=120,
-                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        except (OSError, subprocess.TimeoutExpired):
+        disc_id = read_disc_id(f)
+        if disc_id is None:
             continue
-        disc_id = r.stdout.strip().splitlines()[0] if r.returncode == 0 and r.stdout.strip() else ""
         out(f"{f.name}: {disc_id or 'not a PSP disc'}")
         if disc_id in ids and ids[disc_id] not in found:
             game = ids[disc_id]
             found[game] = str(f)
-            if disc_id == GAMES[game]["id"]:
-                DISC_IDS.pop(game, None)
-            else:
-                DISC_IDS[game] = disc_id
-                out(f"{f.name}: {GAMES[game]['title']}, regional release {disc_id} (not tested by the project yet)")
+            use_disc_id(game, disc_id, f, out)
     return found
+
+
+def read_disc_id(f):
+    """The disc ID of this image (gow_disc --id): "" when it is not a PSP disc, None when it could not be read."""
+    try:
+        r = subprocess.run([str(disc_tool()), "--disc", str(f), "--id"], capture_output=True, text=True, errors="replace", timeout=120,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout.strip().splitlines()[0] if r.returncode == 0 and r.stdout.strip() else ""
+
+
+def use_disc_id(game, disc_id, f, out=print):
+    """This game is built and run as disc_id from now on (the US release's, or a regional one's)."""
+    if disc_id == GAMES[game]["id"]:
+        DISC_IDS.pop(game, None)
+    else:
+        DISC_IDS[game] = disc_id
+        out(f"{Path(f).name}: {GAMES[game]['title']}, regional release {disc_id} (not tested by the project yet)")
 
 
 def art_dir(game):
@@ -828,6 +842,110 @@ def build_with(cfg, game, tools, out=print):
     stamp_file(game).write_text(runtime_stamp(), encoding="utf-8")
     out(f"built {exe_path(game)}")
     return True
+
+
+# --- RecompLauncher (recomplauncher.json, issue #87) ---------------------------------------------------------------
+# RecompLauncher installs our releases and sets the games up with "GoWLauncher.exe --prepare --coo=<disc>": no
+# window, it never asks, it prints `progress <0..1> <stage>` lines, and a disc of the wrong game is answered with
+# `wrong-input <id> <reason>`. It also brings every release by itself, so the launcher doesn't update itself there.
+MANAGED = os.environ.get("RECOMPLAUNCHER") == "1"
+
+
+class PrepareProgress:
+    """The output of a build for RecompLauncher's setup screen: every line as it is, and a `progress` line whenever
+    the stage or the share done changes (the stages of the launcher window's progress bar, launcher_qt.build_line)."""
+
+    def __init__(self, game, stage=None):
+        self.fixed = stage is not None  # one stage for all of it (the disc reader's build)
+        self.stage, self.p, self.n, self.shown = stage or "Starting", 0.0, 0, None
+        self.total = (len(list(gen_dir(game).glob("*.c"))) or 120) + len(list((ROOT / "runtime").glob("*.c*")))
+
+    def __call__(self, line):
+        print(line, flush=True)
+        if not self.fixed:
+            self.parse(line)
+        shown = (self.stage, round(self.p, 2))
+        if shown != self.shown:
+            self.shown = shown
+            print(f"progress {self.p:.2f} {self.stage}", flush=True)
+
+    def parse(self, line):
+        if line.startswith("> "):
+            if "gow_disc.exe" in line:
+                self.stage, self.p = "Decrypting", 0.01
+            elif "--recomp" in line or "recomp.py" in line:
+                self.stage, self.p = "Recompiling", 0.04
+            elif " --build " in line:
+                self.stage, self.p = "Compiling", 0.2
+            elif " -S " in line:
+                self.stage, self.p = "Configuring", 0.16
+        elif line.startswith("downloading "):
+            self.stage, self.p = "Downloading build tools", 0.005
+        elif line.startswith("  checked SHA-256, unpacking"):
+            self.stage = "Unpacking build tools"
+        elif self.stage == "Compiling" and re.match(r"^\[(\d+)/(\d+)\] ", line):  # Ninja (portable toolchain)
+            self.n, self.total = map(int, re.match(r"^\[(\d+)/(\d+)\] ", line).groups())
+            self.p = 0.2 + 0.74 * self.n / max(1, self.total)
+        elif self.stage == "Compiling" and re.match(r"^\s+[\w.\-]+\.(c|cpp)$", line):  # MSBuild (Visual Studio)
+            self.n += 1
+            self.p = 0.2 + 0.74 * min(1.0, self.n / max(1, self.total))
+        elif "Generating code" in line or ("gow_rt" in line and "->" in line):
+            self.stage, self.p = "Linking", 0.96
+        elif "skipping recomp" in line:
+            self.p = 0.15
+
+
+def prepare_ask(text):
+    """The setup step's answer to the build's questions: yes to the portable build tools (a download into the data
+    folder), no to installing Visual Studio's tools (an installer that needs administrator rights)."""
+    print(text, flush=True)
+    return text == toolchain.portable_consent_text()
+
+
+def run_prepare(discs):
+    """RecompLauncher's setup step for the games in discs ({game: disc image}). Keeps each disc image and builds the
+    game unless it is already built by this launcher from it. 0 when every game given can be played."""
+    cfg = load_config()
+    todo = {}
+    for game, disc in discs.items():
+        title = GAMES[game]["title"]
+        if not disc or not Path(disc).is_file():
+            print(f"wrong-input {game} Choose the disc image of {title} (.chd or .iso).", flush=True)
+            return 1
+        disc = str(Path(disc).resolve())
+        if cfg["disc"].get(game) == disc and build_is_current(game) and exe_path(game).exists():
+            print(f"{title}: already built", flush=True)
+        else:
+            todo[game] = disc
+    if not todo:
+        print("progress 1 Already built", flush=True)
+        return 0
+    if not ensure_disc_tool(PrepareProgress("coo", "Building the disc reader"), prepare_ask):
+        print("The disc reader could not be built: the reason is in the lines above.", flush=True)
+        return 1
+    for game, disc in todo.items():
+        title = GAMES[game]["title"]
+        disc_id = read_disc_id(disc)
+        if disc_id not in known_ids(game):
+            what = f"disc {disc_id}" if disc_id else "not a PSP disc image" if disc_id == "" else "a file that could not be read"
+            print(f"wrong-input {game} This is {what}, not {title}. Choose its .chd or .iso.", flush=True)
+            return 1
+        use_disc_id(game, disc_id, disc)
+        cfg["disc"][game] = disc
+        cfg["game_folder"] = cfg.get("game_folder") or str(Path(disc).parent)
+        save_config(cfg)
+        if build_is_current(game) and exe_path(game).exists():  # the same disc, moved: nothing to build
+            print(f"{title}: already built", flush=True)
+            continue
+        if not run_build(cfg, game, PrepareProgress(game), prepare_ask):
+            print(f"The build of {title} failed: the reason is in the lines above.", flush=True)
+            return 1
+        try:
+            extract_art(game, disc)  # the game's own icon for its window (play_command)
+        except OSError:
+            pass
+    print("progress 1 Built", flush=True)
+    return 0
 
 
 def start_game(cfg, game):
@@ -1147,6 +1265,12 @@ def main(argv):
         for tool, path in msvc.items():
             print(f"{tool:7} {path or 'MISSING'}")
         return 0 if portable or all(msvc.values()) else 1
+    if len(argv) >= 2 and argv[0] == "--prepare":
+        discs = dict(a[2:].split("=", 1) for a in argv[1:] if a.startswith("--") and "=" in a)
+        if not discs or set(discs) - set(GAMES):
+            print(__doc__)
+            return 2
+        return run_prepare(discs)
     if len(argv) == 2 and argv[0] == "--render-menu" and argv[1] in GAMES:
         return 0 if render_menu(load_config(), argv[1]) else 1
     if len(argv) == 2 and argv[0] in ("--build", "--play", "--print-command") and argv[1] in GAMES:

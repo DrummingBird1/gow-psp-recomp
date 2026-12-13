@@ -15,6 +15,9 @@
   the output of Windows tools is now read in any code page.
 - **German and Italian** for the game's language (issue #77), on the European discs.
 - **16:10 aspect ratio** (issue #78), for the Steam Deck and 1920x1200 screens.
+- **RecompLauncher** (issue #87): the download has a `recomplauncher.json`, so RecompLauncher can build both games
+  from the player's own discs and start them. Its setup step is `GoWLauncher.exe --prepare --coo=<disc> --gos=<disc>`,
+  and the launcher leaves its updates to RecompLauncher there.
 - **The launcher fits small screens:** a 1366x768 laptop with display scaling showed the bottom of the window (Play)
   off the screen.
 
