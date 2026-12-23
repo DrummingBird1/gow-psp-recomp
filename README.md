@@ -2,6 +2,8 @@
 
 # God of War PSP: native PC ports (unofficial)
 
+<p align="center"><b>English</b> · <a href="docs/readme/README.es.md">Español</a> · <a href="docs/readme/README.pt-BR.md">Português (Brasil)</a></p>
+
 [![Latest release](https://img.shields.io/github/v/release/DrummingBird1/gow-psp-recomp)](https://github.com/DrummingBird1/gow-psp-recomp/releases/latest)
 [![CI](https://github.com/DrummingBird1/gow-psp-recomp/actions/workflows/launcher.yml/badge.svg?branch=main)](https://github.com/DrummingBird1/gow-psp-recomp/actions/workflows/launcher.yml)
 [![License: GPL-3.0](https://img.shields.io/github/license/DrummingBird1/gow-psp-recomp)](LICENSE)
@@ -200,3 +202,20 @@ the launcher: see [`CONTRIBUTING.md`](CONTRIBUTING.md). **Never attach or commit
 GPL-3.0-or-later (see [`LICENSE`](LICENSE)). CMake downloads the third-party sources at configure time (SDL3, libchdr,
 OpenH264, xBRZ, PPSSPP's `at3_standalone` and `libkirk`) with pinned SHA-256s; they keep their own licenses and are not part
 of this repository. The launcher ships its third-party notices (`tools/launcher_assets/THIRD_PARTY_NOTICES.txt`).
+
+<!-- solvaris-links:start -->
+
+---
+
+<p align="center">
+  <b>Made by Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/">More apps, games and extensions</a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
+
+<!-- solvaris-links:end -->
